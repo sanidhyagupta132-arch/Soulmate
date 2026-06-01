@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💘 Sumit Kumar's Soulmate Quest 💘</title>
+    <style>
+        :root {
+            --primary: #ff6b81;
+            --secondary: #fffae6;
+            --accent: #4ea8de;
+            --hater-color: #70d6ff;
+            --card-back: #ffe5ec;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffe5ec 0%, #ffc2d1 100%);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Jolly Stickers styling */
+        .sticker {
+            position: absolute;
+            font-size: 2.5rem;
+            animation: float 4s ease-in-out infinite;
+            z-index: 0;
+            user-select: none;
+            opacity: 0.8;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(10deg); }
+        }
+
+        header {
+            text-align: center;
+            z-index: 10;
+            background: white;
+            padding: 20px 40px;
+            border-radius: 30px;
+            box-shadow: 0 10px 0 #fb6f92;
+            border: 4px solid #ffb3c6;
+            max-width: 600px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #ff477e;
+            margin: 0 0 10px 0;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px #ffe5ec;
+        }
+
+        p {
+            color: #4a4a4a;
+            font-size: 1.1rem;
+            margin: 5px 0;
+        }
+
+        /* Grid Layout */
+        .game-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 20px;
+            max-width: 900px;
+            width: 100%;
+            z-index: 10;
+            perspective: 1000px;
+            margin-bottom: 30px;
+        }
+
+        /* Flip Card Logic */
+        .card {
+            height: 220px;
+            cursor: pointer;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+            cursor: default;
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            border: 4px solid white;
+            box-sizing: border-box;
+        }
+
+        /* Front of card (Hidden identity) */
+        .card-front {
+            background: var(--card-back);
+            background-image: radial-gradient(#ff85a1 20%, transparent 20%), radial-gradient(#ff85a1 20%, transparent 20%);
+            background-size: 16px 16px;
+            background-position: 0 0, 8px 8px;
+            color: #ff477e;
+        }
+
+        .card-front .question-mark {
+            font-size: 3.5rem;
+            font-weight: bold;
+            filter: drop-shadow(2px 2px 0 white);
+        }
+
+        /* Back of card (Revealed identity) */
+        .card-back {
+            transform: rotateY(180deg);
+            background: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        /* Character specific stylings dynamically triggered */
+        .card.soulmate .card-back {
+            background: #ffe5ec;
+            border-color: #ff477e;
+            box-shadow: 0 0 20px rgba(255, 71, 126, 0.4);
+        }
+
+        .card.hater .card-back {
+            background: #e0f2fe;
+            border-color: #0284c7;
+        }
+
+        .avatar {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .name {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #2b2b2b;
+            margin-bottom: 5px;
+        }
+
+        .status {
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 15px;
+            text-transform: uppercase;
+        }
+
+        /* Result Popup Overlay */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .popup {
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 20px 0 #fb6f92;
+            border: 5px solid #ffb3c6;
+            max-width: 450px;
+            width: 90%;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .popup h2 {
+            font-size: 2.2rem;
+            margin-top: 0;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ff477e 0%, #ff85a1 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #c9184a;
+            transition: transform 0.1s;
+            margin-top: 20px;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #c9184a;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Stickers -->
+    <div class="sticker" style="top: 10%; left: 5%; animation-delay: 0s;">✨</div>
+    <div class="sticker" style="top: 15%; right: 8%; animation-delay: 1s;">💖</div>
+    <div class="sticker" style="top: 75%; left: 8%; animation-delay: 2s;">🦄</div>
+    <div class="sticker" style="top: 80%; right: 6%; animation-delay: 1.5s;">🎈</div>
+    <div class="sticker" style="top: 45%; left: 4%; animation-delay: 0.5s;">🧸</div>
+    <div class="sticker" style="top: 50%; right: 4%; animation-delay: 2.5s;">🌸</div>
+
+    <header>
+        <h1>💘 Sumit Kumar's Soulmate Quest 💘</h1>
+        <p><strong>Sumit Kumar</strong> is looking for his true love! Among these 8 mysterious people, one is his flawless Soulmate, and one is his ultimate Arch-Nemesis Hater!</p>
+        <p style="font-size: 0.9rem; color: #ff477e; margin-top: 10px;">👇 Click on a card to reveal their true identity!</p>
+    </header>
+
+    <div class="game-container" id="grid">
+        <!-- Cards will dynamically generate here -->
+    </div>
+
+    <!-- The Victory/Defeat Popup Box -->
+    <div class="overlay" id="overlay">
+        <div class="popup" id="popup">
+            <div id="popup-emoji" style="font-size: 5rem; margin-bottom: 15px;">🎉</div>
+            <h2 id="popup-title">You Found Them!</h2>
+            <p id="popup-desc">Testing description text.</p>
+            <button class="btn" onclick="resetGame()">Play Again! 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        // List of customized, jolly candidates. 
+        // Sanidhya is strictly bound as the soulmate, Mantu as the hater.
+        const candidatePool = [
+            { name: "Sanidhya", role: "soulmate", emoji: "👑✨", statusText: "True Soulmate! 💕", color: "#ff477e", desc: "Destiny has spoken! Sanidhya and Sumit Kumar are bound by the stars forever! 😍" },
+            { name: "Mantu", role: "hater", emoji: "😾💢", statusText: "The Hater! ☠️", color: "#0284c7", desc: "Oh no! Mantu absolutely despises Sumit Kumar! Pure rivalry here! 👿" },
+            { name: "Rahul", role: "neutral", emoji: "🐥", statusText: "Friendzone", color: "#a855f7", desc: "Rahul thinks Sumit is a great friend, but only offers to share chips." },
+            { name: "Aria", role: "neutral", emoji: "🦊", statusText: "Secret Admirer", color: "#a855f7", desc: "Aria writes poems about Sumit but is too shy to say anything!" },
+            { name: "Kabir", role: "neutral", emoji: "🐼", statusText: "The Foodie Friend", color: "#a855f7", desc: "Kabir likes Sumit, but likes pizza slightly more." },
+            { name: "Zara", role: "neutral", emoji: "🐰", statusText: "The Gamer Dude", color: "#a855f7", desc: "Zara invites Sumit to a co-op match. No romantic vibes, just gaming." },
+            { name: "Rohan", role: "neutral", emoji: "🦁", statusText: "The Class Clown", color: "#a855f7", desc: "Rohan made a joke when Sumit tried to talk. Better luck elsewhere!" },
+            { name: "Kiara", role: "neutral", emoji: "🦄", statusText: "The Hype-Girl", color: "#a855f7", desc: "Kiara will cheer Sumit on, but she's not the one!" },
+            { name: "Prem", role: "neutral", emoji: "&#127775;", statusText: "The Kolkata-freak", color: "#a855f7", desc: "Durr hojaa isse" },
+            { name: "Krish", role: "neutral", emoji: "&#128574;", statusText: "sanidhya ka sautan", color: "#a855f7", desc: "Kiara will cheer Sumit on, but she's not the one!" }
+        ];
+
+        const grid = document.getElementById('grid');
+        const overlay = document.getElementById('overlay');
+        const popup = document.getElementById('popup');
+        const popupTitle = document.getElementById('popup-title');
+        const popupDesc = document.getElementById('popup-desc');
+        const popupEmoji = document.getElementById('popup-emoji');
+
+        // Shuffling array function (Fisher-Yates)
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function createGame() {
+            grid.innerHTML = ""; // Clear grid
+            
+            // Generate a randomly shuffled arrangement of the candidates
+            const shuffledCandidates = shuffle([...candidatePool]);
+
+            shuffledCandidates.forEach(candidate => {
+                const card = document.createElement('div');
+                card.classList.add('card', candidate.role);
+                
+                card.innerHTML = `
+                    <div class="card-face card-front">
+                        <div class="question-mark">❓</div>
+                    </div>
+                    <div class="card-face card-back">
+                        <div class="avatar">${candidate.emoji}</div>
+                        <div class="name">${candidate.name}</div>
+                        <div class="status" style="background-color: ${candidate.color}; color: white;">${candidate.statusText}</div>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => handleCardClick(card, candidate));
+                grid.appendChild(card);
+            });
+        }
+
+        function handleCardClick(cardElement, candidate) {
+            // Prevent clicking if already revealed
+            if (cardElement.classList.contains('flipped')) return;
+
+            cardElement.classList.add('flipped');
+
+            // Trigger outcome events after the flip animation settles
+            setTimeout(() => {
+                if (candidate.role === 'soulmate') {
+                    showEndPopup(
+                        "🎉 Match Made In Heaven! 🎉", 
+                        candidate.desc, 
+                        "💖"
+                    );
+                } else if (candidate.role === 'hater') {
+                    showEndPopup(
+                        "💥 Yikes! Disaster! 💥", 
+                        candidate.desc, 
+                        "☠️"
+                    );
+                }
+            }, 600);
+        }
+
+        function showEndPopup(title, description, emoji) {
+            popupTitle.innerText = title;
+            popupDesc.innerText = description;
+            popupEmoji.innerText = emoji;
+            overlay.style.display = 'flex';
+        }
+
+        function resetGame() {
+            overlay.style.display = 'none';
+            createGame();
+        }
+
+        // Initialize game on load
+        createGame();
+    </script>
+</body>
+</html>
